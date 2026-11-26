@@ -3,42 +3,65 @@
    both index.html and publications.html render from it.
    ========================================================================== */
 
-/* News, newest first. `html` may contain links. */
+/* News, newest first. `html` may contain links.
+   tags: any of "paper", "award", "career", "service", "talk", "life" (shown as #hashtags on news.html). */
+/* Status note shown above the homepage only between `from` and `until` (inclusive, YYYY-MM-DD).
+   Set `show: false`, or let the dates pass, and it disappears on its own.
+   `label` is the small-caps word on the left (e.g. "Now", "Upcoming", "Dec 2026"). */
+window.STATUS = {
+  show: true,
+  id: "neurips-2026",
+  from: "2026-11-20",
+  until: "2026-12-13",
+  label: "Now",
+  emoji: "✈️",
+  html: 'I\'ll be attending <b>NeurIPS 2026</b> in Sydney. Happy to grab a coffee and chat, <a href="#contact">just reach out</a>!'
+};
+
 window.NEWS = [
   {
     date: "Oct 2026",
+    tags: ["award", "service"],
     html: 'Be selected as <b>NeurIPS 2026 <a href="https://drive.google.com/file/d/11Fdle1Ulq27GxYZ0LKDuiGN_7CxnMfRV/view?usp=sharing" target="_blank" rel="noopener">Top Reviewer</a></b> and awarded a complimentary registration to attend the conference! 🎉🎉'
   },
   {
     date: "Sep 2026",
+    tags: ["paper"],
     html: 'Our paper <a href="publications.html#artcrafter">ArtCrafter</a> is accepted to <b>NeurIPS 2026</b>! 🎉'
   },
   {
     date: "Jun 2026",
+    tags: ["paper"],
     html: '<a href="publications.html#showflow">ShowFlow</a> is accepted to <b>Neurocomputing 2026</b>. Finally, the son found his way home ^^'
   },
   {
     date: "Oct 2025",
+    tags: ["award"],
     html: 'Honored to be named one of the <b>Top 5 Excellent Research Residents of the Year 2025</b> at Qualcomm AI Research. <a href="https://www.facebook.com/share/p/18G2y2piyW/" target="_blank" rel="noopener">Announcement</a>'
   },
   {
     date: "Jun 2025",
+    tags: ["paper"],
     html: 'Our paper <a href="publications.html#csd-var">CSD-VAR</a> is accepted to <b>ICCV 2025</b>. See you in Hawaii 🌺'
   },
   {
     date: "Apr 2025",
+    tags: ["career"],
     html: 'Started as a Research Resident at <a href="https://www.qualcomm.com/research/artificial-intelligence" target="_blank" rel="noopener">Qualcomm AI Research</a>.'
   },
   {
     date: "Nov 2024",
+    tags: ["paper"],
     html: '<a href="https://arxiv.org/abs/2506.18493" target="_blank" rel="noopener">ShowFlow</a> is released, a unified image personalization framework from single- to condition-free multi-concept generation.'
   },
   {
     date: "Aug 2024",
+    tags: ["career", "life"],
     html: 'Defended my undergraduate thesis on image personalization and joined VinAI Research. Grateful to everyone who supported me along the way!'
   },
   {
     date: "Mar 2024",
+    tags: ["paper"],
     html: 'Our paper <a href="publications.html#artvista">ARtVista</a> is accepted to <b>CHI 2024</b> (Late-Breaking Work). 🎨'
   }
 ];

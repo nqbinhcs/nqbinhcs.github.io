@@ -19,14 +19,75 @@
       return '<li><time class="news-date">' + esc(n.date) + "</time>" + n.html + "</li>";
     }).join("");
 
-    var scroller = document.getElementById("news-scroll");
-    var btn = document.getElementById("news-toggle");
-    if (!btn || !scroller) return;
-    btn.addEventListener("click", function () {
-      var open = scroller.classList.toggle("expanded");
-      btn.setAttribute("aria-expanded", String(open));
-      btn.querySelector(".label").textContent = open ? "Show less" : "Show all news";
-      if (!open) scroller.scrollTop = 0;
+  }
+
+  /* ---------- News archive page (news.html): year groups + #tag filter ---------- */
+  var MONTHS = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
+  function renderArchive() {
+    var box = document.getElementById("news-archive");
+    var bar = document.getElementById("news-filters");
+    if (!box || !bar || !window.NEWS) return;
+
+    var counts = {};
+    window.NEWS.forEach(function (n) { (n.tags || []).forEach(function (t) { counts[t] = (counts[t] || 0) + 1; }); });
+    var tags = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
+
+    function current() {
+      var f = new URLSearchParams(location.search).get("filter");
+      return f && counts[f] ? f : "all";
+    }
+
+    function draw() {
+      var f = current();
+      bar.innerHTML = ["all"].concat(tags).map(function (t) {
+        var n = t === "all" ? window.NEWS.length : counts[t];
+        return '<button type="button" class="filter-chip' + (t === f ? " active" : "") + '" data-tag="' + t + '" aria-pressed="' + (t === f) + '">' +
+          (t === "all" ? "all" : "#" + t) + " <span>" + n + "</span></button>";
+      }).join("");
+
+      var items = window.NEWS.filter(function (n) { return f === "all" || (n.tags || []).indexOf(f) !== -1; });
+      var html = "", year = "";
+      items.forEach(function (n) {
+        var parts = n.date.split(" "), y = parts[1], m = MONTHS[parts[0]] || "";
+        if (y !== year) { html += (year ? "</ul>" : "") + '<h2 class="archive-year">' + y + '</h2><ul class="archive-list">'; year = y; }
+        html += '<li><time class="archive-date">' + m + "/" + y.slice(2) + '</time><div class="archive-text">' + n.html +
+          '<div class="archive-tags">' + (n.tags || []).map(function (t) {
+            return '<button type="button" class="hashtag" data-tag="' + t + '">#' + t + "</button>";
+          }).join("") + "</div></div></li>";
+      });
+      box.innerHTML = html + (year ? "</ul>" : "");
+    }
+
+    function setFilter(t) {
+      var url = new URL(location.href);
+      if (t === "all") url.searchParams.delete("filter"); else url.searchParams.set("filter", t);
+      history.replaceState(null, "", url);
+      draw();
+    }
+    document.addEventListener("click", function (e) {
+      var el = e.target.closest && e.target.closest("[data-tag]");
+      if (el && (bar.contains(el) || box.contains(el))) setFilter(el.getAttribute("data-tag"));
+    });
+    draw();
+  }
+
+  /* ---------- Status note (homepage, only during its date window) ---------- */
+  function renderStatus() {
+    var el = document.getElementById("status-note");
+    var st = window.STATUS;
+    if (!el || !st || !st.show) return;
+    var d = new Date(), today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    if ((st.from && today < st.from) || (st.until && today > st.until)) return;
+    var key = "status-dismissed:" + st.id;
+    try { if (localStorage.getItem(key)) return; } catch (e) {}
+    el.innerHTML = '<span class="status-label">' + esc(st.label || "Now") + "</span>" +
+      (st.emoji ? '<span class="status-emoji" aria-hidden="true">' + st.emoji + "</span>" : "") +
+      '<span class="status-text">' + st.html + "</span>" +
+      '<button type="button" class="status-close" aria-label="Dismiss">×</button>';
+    el.hidden = false;
+    el.querySelector(".status-close").addEventListener("click", function () {
+      el.hidden = true;
+      try { localStorage.setItem(key, "1"); } catch (e) {}
     });
   }
 
@@ -160,7 +221,9 @@
   }
 
   document.documentElement.classList.add("js");
+  renderStatus();
   renderNews();
+  renderArchive();
   renderPubs();
   wireVideos();
   wireReveal();
