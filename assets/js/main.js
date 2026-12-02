@@ -79,7 +79,9 @@
     var d = new Date(), today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     if ((st.from && today < st.from) || (st.until && today > st.until)) return;
     var key = "status-dismissed:" + st.id;
-    try { if (localStorage.getItem(key)) return; } catch (e) {}
+    // a shared link to #find-me always shows the note, opened, even if dismissed before
+    var linked = location.hash === "#find-me";
+    try { if (!linked && localStorage.getItem(key)) return; } catch (e) {}
     var m = st.more;
     el.innerHTML =
       '<div class="status-row">' +
@@ -132,6 +134,12 @@
       panel.hidden = !open;
       tg.setAttribute("aria-expanded", String(open));
     });
+    if (linked) {
+      panel.hidden = false;
+      tg.setAttribute("aria-expanded", "true");
+      el.classList.add("linked");
+      requestAnimationFrame(function () { el.scrollIntoView({ block: "start" }); });
+    }
     var form = el.querySelector(".status-form"), noteBtn = el.querySelector(".status-note-btn");
     if (form && noteBtn) {
       noteBtn.addEventListener("click", function () {
