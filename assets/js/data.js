@@ -15,7 +15,26 @@ window.STATUS = {
   until: "2026-12-13",
   label: "Now",
   emoji: "✈️",
-  html: 'I\'ll be attending <b>NeurIPS 2026</b> in Sydney. Happy to grab a coffee and chat, <a href="#contact">just reach out</a>!'
+  html: 'I\'ll be attending <b>NeurIPS 2026</b> in Sydney. Happy to grab a coffee and chat!',
+  // Optional "Where to find me" panel. Each row: label + html.
+  more: {
+    toggle: "Where to find me",
+    rows: [
+      { k: "Poster", html: '<a href="publications.html#artcrafter">ArtCrafter</a> · Poster #S3318 · Hall 1–4 · Tue, Dec 8 · 10:00 AM – 1:00 PM AEDT' },
+      { k: "Evenings", html: 'Around the socials. Let\'s see if we can meet at one on <a href="https://luma.com/neurips-sydney" target="_blank" rel="noopener">luma.com/neurips-sydney</a> :D' }
+    ],
+    // "Say hi" opens the visitor's mail app with this draft (address is assembled at click time).
+    hi: {
+      subject: "NeurIPS 2026: let's meet",
+      body: "Hi Binh,\n\nI'm ___ from ___. I'd love to chat about ___.\nI'm free ___.\n\nBest,\n"
+    },
+    also: [
+      { label: "LinkedIn", url: "https://www.linkedin.com/in/nqbinh/" },
+      { label: "X", url: "https://x.com/binhnguyencs" }
+    ],
+    // Private "Leave a note" form; submissions go only to Binh via Formspree.
+    note: { endpoint: "https://formspree.io/f/maeoraon", subject: "NeurIPS 2026: someone wants to meet" }
+  }
 };
 
 window.NEWS = [

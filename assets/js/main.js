@@ -80,14 +80,95 @@
     if ((st.from && today < st.from) || (st.until && today > st.until)) return;
     var key = "status-dismissed:" + st.id;
     try { if (localStorage.getItem(key)) return; } catch (e) {}
-    el.innerHTML = '<span class="status-label">' + esc(st.label || "Now") + "</span>" +
-      (st.emoji ? '<span class="status-emoji" aria-hidden="true">' + st.emoji + "</span>" : "") +
-      '<span class="status-text">' + st.html + "</span>" +
-      '<button type="button" class="status-close" aria-label="Dismiss">×</button>';
+    var m = st.more;
+    el.innerHTML =
+      '<div class="status-row">' +
+        '<span class="status-label">' + esc(st.label || "Now") + "</span>" +
+        (st.emoji ? '<span class="status-emoji" aria-hidden="true">' + st.emoji + "</span>" : "") +
+        '<span class="status-text">' + st.html +
+          (m ? ' <button type="button" class="status-toggle" aria-expanded="false" aria-controls="status-more">' + esc(m.toggle || "Where to find me") + ' <span aria-hidden="true">▾</span></button>' : "") +
+        "</span>" +
+        '<button type="button" class="status-close" aria-label="Dismiss">×</button>' +
+      "</div>" +
+      (m ? '<div class="status-more" id="status-more" hidden>' +
+        '<dl class="status-rows">' + (m.rows || []).map(function (r) {
+          return "<dt>" + esc(r.k) + "</dt><dd>" + r.html + "</dd>";
+        }).join("") +
+        "</dl>" +
+        '<div class="status-cta">' +
+          '<div class="status-cta-line"><span class="status-cta-label">In Sydney too?</span>' +
+            '<a class="btn status-hi" href="#contact">Say hi 👋</a></div>' +
+          '<div class="status-cta-line">' +
+            (m.note ? '<button type="button" class="btn status-note-btn" aria-expanded="false" aria-controls="status-form">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.25V20h2.75L17.8 8.94l-2.75-2.75L4 17.25Zm15.7-10.2a1 1 0 0 0 0-1.41l-1.34-1.34a1 1 0 0 0-1.41 0l-1.13 1.13 2.75 2.75 1.13-1.13Z"/></svg>' +
+              'Leave a note</button>' : "") +
+            (m.also && m.also.length ? '<span class="status-also">or message me on ' + m.also.map(function (a) {
+              return '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.label) + "</a>";
+            }).join(" or ") + "</span>" : "") +
+          "</div>" +
+        "</div>" +
+        (m.note ? '<form class="status-form" id="status-form" hidden novalidate>' +
+          '<div class="sf-grid">' +
+            '<label>Name<input name="name" required autocomplete="name"></label>' +
+            '<label>Affiliation<input name="affiliation" autocomplete="organization"></label>' +
+            '<label class="sf-wide">How to reach you<input name="contact" required placeholder="Email, or an X / LinkedIn handle"></label>' +
+            '<label class="sf-wide">Where &amp; when I can find you<input name="where_when" placeholder="e.g. Poster #2210, Wed 11am, or free Thu afternoon"></label>' +
+            '<label class="sf-wide">What you\'d like to chat about <span>(optional)</span><textarea name="topic" rows="2"></textarea></label>' +
+          "</div>" +
+          '<input type="text" name="_gotcha" class="sf-trap" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+          '<div class="sf-actions"><button class="btn" type="submit">Send to Binh</button><span class="sf-note">Only Binh sees this.</span></div>' +
+          '<p class="sf-status" role="status"></p>' +
+        "</form>" : "") +
+        "</div>" : "");
     el.hidden = false;
     el.querySelector(".status-close").addEventListener("click", function () {
       el.hidden = true;
       try { localStorage.setItem(key, "1"); } catch (e) {}
+    });
+    if (!m) return;
+    var tg = el.querySelector(".status-toggle"), panel = el.querySelector(".status-more");
+    tg.addEventListener("click", function () {
+      var open = panel.hidden;
+      panel.hidden = !open;
+      tg.setAttribute("aria-expanded", String(open));
+    });
+    var form = el.querySelector(".status-form"), noteBtn = el.querySelector(".status-note-btn");
+    if (form && noteBtn) {
+      noteBtn.addEventListener("click", function () {
+        var open = form.hidden;
+        form.hidden = !open;
+        noteBtn.setAttribute("aria-expanded", String(open));
+        if (open) form.querySelector("input").focus();
+      });
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var msg = form.querySelector(".sf-status"), btn = form.querySelector('button[type="submit"]');
+        if (!form.name.value.trim() || !form.contact.value.trim()) {
+          msg.textContent = "Please add your name and how to reach you.";
+          return;
+        }
+        var data = new FormData(form);
+        data.append("_subject", m.note.subject || "Note from your website");
+        btn.disabled = true; msg.textContent = "Sending…";
+        fetch(m.note.endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } })
+          .then(function (r) {
+            if (!r.ok) throw new Error();
+            form.innerHTML = '<p class="sf-done">Thanks! I\'ll find you 👋</p>';
+          })
+          .catch(function () {
+            btn.disabled = false;
+            msg.textContent = "Couldn't send. Please try again, or use Say hi.";
+          });
+      });
+    }
+    // mail draft: the address is rebuilt from the reversed data attributes only when clicked
+    el.querySelector(".status-hi").addEventListener("click", function (e) {
+      var src = document.getElementById("email-text");
+      if (!src || !m.hi) return;
+      e.preventDefault();
+      var rev = function (x) { return x.split("").reverse().join(""); };
+      var addr = rev(src.getAttribute("data-u")) + "@" + rev(src.getAttribute("data-d"));
+      location.href = "mailto:" + addr + "?subject=" + encodeURIComponent(m.hi.subject) + "&body=" + encodeURIComponent(m.hi.body);
     });
   }
 
